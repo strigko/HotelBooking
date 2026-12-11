@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel Booking</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#222}
+header{background:#1f3a5f;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header nav button,header .user button{background:none;border:0;color:#fff;cursor:pointer;font-size:15px;margin-left:12px}
+header nav button.active{border-bottom:2px solid #fff}
+main{max-width:960px;margin:20px auto;padding:0 16px}
+.card{background:#fff;border-radius:8px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.filters label{font-size:12px;display:flex;flex-direction:column;gap:2px}
+input,select{padding:7px;border:1px solid #ccc;border-radius:4px}
+button.btn{background:#1f3a5f;color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer}
+button.btn.red{background:#b3261e}
+button.btn.light{background:#e3e8ee;color:#222}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.price{font-size:20px;font-weight:bold;color:#1f3a5f}
+.tag{display:inline-block;background:#e3e8ee;border-radius:10px;padding:2px 8px;font-size:12px;margin:2px 2px 0 0}
+.status{font-weight:bold}
+.pager{text-align:center;margin-top:12px}
+.pager span{margin:0 10px}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:6px;color:#fff;display:none;max-width:90%}
+#msg.ok{background:#2e7d32}#msg.err{background:#b3261e}
+form.stack{display:flex;flex-direction:column;gap:8px;max-width:340px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <strong>Hotel Booking</strong>
+  <nav>
+    <button id="tabRooms" class="active">Rooms</button>
+    <button id="tabBookings">My bookings</button>
+  </nav>
+  <div class="user" id="userBox"></div>
+</header>
+<main>
+  <section id="roomsView">
+    <div class="card filters">
+      <label>Search<input id="fSearch"></label>
+      <label>Check-in<input id="fFrom" type="date"></label>
+      <label>Check-out<input id="fTo" type="date"></label>
+      <label>Guests<input id="fGuests" type="number" min="1" style="width:70px"></label>
+      <label>Price from<input id="fMin" type="number" min="0" style="width:80px"></label>
+      <label>Price to<input id="fMax" type="number" min="0" style="width:80px"></label>
+      <label>Sort<select id="fSort"><option value="Number">Number</option><option value="Price">Price</option><option value="Capacity">Capacity</option></select></label>
+      <button class="btn" id="fApply">Search</button>
+    </div>
+    <div class="grid" id="rooms"></div>
+    <div class="pager" id="roomsPager"></div>
+  </section>
+
+  <section id="bookingsView" class="hidden">
+    <div id="bookings"></div>
+    <div class="pager" id="bookingsPager"></div>
+  </section>
+
+  <section id="authView" class="hidden">
+    <div class="card">
+      <h3 id="authTitle">Log in</h3>
+      <form class="stack" id="authForm">
+        <input id="aFirst" placeholder="First name" class="hidden">
+        <input id="aLast" placeholder="Last name" class="hidden">
+        <input id="aEmail" type="email" placeholder="Email" required>
+        <input id="aPass" type="password" placeholder="Password" required>
+        <input id="aPass2" type="password" placeholder="Repeat password" class="hidden">
+        <button class="btn" id="aSubmit">Log in</button>
+      </form>
+      <p><a href="#" id="aSwitch">No account? Register</a></p>
+    </div>
+    <div class="card hidden" id="confirmBox">
+      <h3>Confirm email</h3>
+      <form class="stack" id="confirmForm">
+        <input id="cCode" placeholder="6-digit code from email" maxlength="6" required>
+        <button class="btn">Confirm</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="card hidden" id="bookBox">
+    <h3 id="bookTitle"></h3>
+    <form class="stack" id="bookForm">
+      <input id="bFrom" type="date" required>
+      <input id="bTo" type="date" required>
+      <input id="bGuests" type="number" min="1" value="1" required>
+      <input id="bComment" placeholder="Comment (optional)">
+      <div><button class="btn">Book</button> <button type="button" class="btn light" id="bCancel">Close</button></div>
+    </form>
+  </div>
+</main>
+<div id="msg"></div>
+
+<script>
+const $ = id => document.getElementById(id)
+let token = localStorage.getItem('token')
+let user = JSON.parse(localStorage.getItem('user') || 'null')
+let roomsPage = 1, bookingsPage = 1, bookRoom = null, registerMode = false, pendingEmail = ''
+
+function show(text, ok) {
+  const m = $('msg')
+  m.textContent = text
+  m.className = ok ? 'ok' : 'err'
+  m.style.display = 'block'
+  setTimeout(() => m.style.display = 'none', 4000)
+}
+
+async function api(url, method = 'GET', body) {
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  })
+  if (res.status === 204) return null
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    if (res.status === 401 && token) logout()
+    const details = data.errors ? ' ' + Object.values(data.errors).flat().join('. ') : ''
+    throw new Error((data.message || 'Error') + details)
+  }
+  return data
+}
+
+function view(name) {
+  for (const v of ['rooms', 'bookings', 'auth']) $(v + 'View').classList.toggle('hidden', v !== name)
+  $('tabRooms').classList.toggle('active', name === 'rooms')
+  $('tabBookings').classList.toggle('active', name === 'bookings')
+  $('bookBox').classList.add('hidden')
+}
+
+function renderUser() {
+  $('userBox').innerHTML = user
+    ? `${user.firstName} (${user.role}) <button id="logoutBtn">Log out</button>`
+    : '<button id="loginBtn">Log in</button>'
+  if (user) $('logoutBtn').onclick = logout
+  else $('loginBtn').onclick = () => view('auth')
+}
+
+function logout() {
+  token = null
+  user = null
+  localStorage.clear()
+  renderUser()
+  view('rooms')
+}
+
+function pager(el, data, go) {
+  el.innerHTML = `<button class="btn light" ${data.hasPrevious ? '' : 'disabled'}>Prev</button><span>${data.page} / ${data.totalPages || 1}</span><button class="btn light" ${data.hasNext ? '' : 'disabled'}>Next</button>`
+  const [prev, next] = el.querySelectorAll('button')
+  prev.onclick = () => go(data.page - 1)
+  next.onclick = () => go(data.page + 1)
+}
+
+async function loadRooms(page = 1) {
+  roomsPage = page
+  const p = new URLSearchParams({ page, pageSize: 6, sortBy: $('fSort').value })
+  const map = { search: 'fSearch', availableFrom: 'fFrom', availableTo: 'fTo', guests: 'fGuests', minPrice: 'fMin', maxPrice: 'fMax' }
+  for (const [k, id] of Object.entries(map)) if ($(id).value) p.set(k, $(id).value)
+  try {
+    const data = await api('/api/rooms?' + p)
+    $('rooms').innerHTML = data.items.length ? data.items.map(r => `
+      <div class="card">
+        <h3>Room ${r.number} <small>(${r.roomTypeName})</small></h3>
+        <div class="price">$${r.pricePerNight} <small>/ night</small></div>
+        <p>Floor ${r.floor} &middot; up to ${r.capacity} guests</p>
+        <p>${r.amenities.map(a => `<span class="tag">${a.name}</span>`).join('')}</p>
+        <button class="btn" data-id="${r.id}" data-number="${r.number}" data-cap="${r.capacity}">Book</button>
+      </div>`).join('') : '<p>No rooms found</p>'
+    $('rooms').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => openBooking(b.dataset))
+    pager($('roomsPager'), data, loadRooms)
+  } catch (e) { show(e.message) }
+}
+
+function openBooking(d) {
+  if (!user) { show('Please log in to book a room'); view('auth'); return }
+  bookRoom = d.id
+  $('bookTitle').textContent = 'Book room ' + d.number
+  $('bFrom').value = $('fFrom').value
+  $('bTo').value = $('fTo').value
+  $('bGuests').max = d.cap
+  $('bookBox').classList.remove('hidden')
+  $('bookBox').scrollIntoView()
+}
+
+async function loadBookings(page = 1) {
+  bookingsPage = page
+  try {
+    const data = await api('/api/bookings/my?page=' + page + '&pageSize=5')
+    $('bookings').innerHTML = data.items.length ? data.items.map(b => `
+      <div class="card">
+        <strong>Room ${b.roomNumber}</strong> (${b.roomTypeName}) &middot; <span class="status">${b.status}</span><br>
+        ${b.checkInDate} &rarr; ${b.checkOutDate} (${b.nights} nights, ${b.guestsCount} guests)<br>
+        Total: <b>$${b.totalPrice}</b>
+        ${['Pending', 'Confirmed'].includes(b.status) ? `<br><br><button class="btn red" data-id="${b.id}">Cancel</button>` : ''}
+      </div>`).join('') : '<p>You have no bookings yet</p>'
+    $('bookings').querySelectorAll('button[data-id]').forEach(btn => btn.onclick = async () => {
+      try {
+        await api(`/api/bookings/${btn.dataset.id}/cancel`, 'POST')
+        show('Booking cancelled', true)
+        loadBookings(bookingsPage)
+      } catch (e) { show(e.message) }
+    })
+    pager($('bookingsPager'), data, loadBookings)
+  } catch (e) { show(e.message) }
+}
+
+function setAuthMode(register) {
+  registerMode = register
+  $('authTitle').textContent = register ? 'Register' : 'Log in'
+  $('aSubmit').textContent = register ? 'Register' : 'Log in'
+  $('aSwitch').textContent = register ? 'Already have an account? Log in' : 'No account? Register'
+  for (const id of ['aFirst', 'aLast', 'aPass2']) {
+    $(id).classList.toggle('hidden', !register)
+    $(id).required = register
+  }
+}
+
+$('aSwitch').onclick = e => { e.preventDefault(); setAuthMode(!registerMode) }
+
+$('authForm').onsubmit = async e => {
+  e.preventDefault()
+  const email = $('aEmail').value, password = $('aPass').value
+  try {
+    if (registerMode) {
+      const r = await api('/api/auth/register', 'POST', {
+        email, password, confirmPassword: $('aPass2').value, firstName: $('aFirst').value, lastName: $('aLast').value
+      })
+      pendingEmail = email
+      $('confirmBox').classList.remove('hidden')
+      show(r.message, true)
+    } else {
+      const r = await api('/api/auth/login', 'POST', { email, password })
+      token = r.token
+      user = r.user
+      localStorage.setItem('token', token)
+      localStorage.setItem('user', JSON.stringify(user))
+      renderUser()
+      view('rooms')
+      show('Welcome, ' + user.firstName, true)
+    }
+  } catch (err) {
+    if (!registerMode && err.message.startsWith('Email is not confirmed')) {
+      pendingEmail = email
+      $('confirmBox').classList.remove('hidden')
+    }
+    show(err.message)
+  }
+}
+
+$('confirmForm').onsubmit = async e => {
+  e.preventDefault()
+  try {
+    const r = await api('/api/auth/confirm-email', 'POST', { email: pendingEmail, code: $('cCode').value })
+    show(r.message, true)
+    $('confirmBox').classList.add('hidden')
+    setAuthMode(false)
+  } catch (err) { show(err.message) }
+}
+
+$('bookForm').onsubmit = async e => {
+  e.preventDefault()
+  try {
+    await api('/api/bookings', 'POST', {
+      roomId: bookRoom,
+      checkInDate: $('bFrom').value,
+      checkOutDate: $('bTo').value,
+      guestsCount: +$('bGuests').value,
+      comment: $('bComment').value || null
+    })
+    show('Booking created. Wait for confirmation', true)
+    $('bookBox').classList.add('hidden')
+    loadRooms(roomsPage)
+  } catch (err) { show(err.message) }
+}
+
+$('bCancel').onclick = () => $('bookBox').classList.add('hidden')
+$('fApply').onclick = () => loadRooms(1)
+$('tabRooms').onclick = () => { view('rooms'); loadRooms(roomsPage) }
+$('tabBookings').onclick = () => {
+  if (!user) { show('Please log in first'); view('auth'); return }
+  view('bookings')
+  loadBookings(1)
+}
+
+renderUser()
+loadRooms()
+</script>
+</body>
+</html>

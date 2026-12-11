@@ -1,0 +1,17 @@
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\bin\Debug\net10.0\HotelBooking.Infrastructure.deps.json
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\bin\Debug\net10.0\HotelBooking.Infrastructure.dll
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\bin\Debug\net10.0\HotelBooking.Infrastructure.pdb
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\bin\Debug\net10.0\HotelBooking.Application.dll
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\bin\Debug\net10.0\HotelBooking.Domain.dll
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\bin\Debug\net10.0\HotelBooking.Application.pdb
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\bin\Debug\net10.0\HotelBooking.Domain.pdb
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\obj\Debug\net10.0\HotelBooking.Infrastructure.csproj.AssemblyReference.cache
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\obj\Debug\net10.0\HotelBooking.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\obj\Debug\net10.0\HotelBooking.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\obj\Debug\net10.0\HotelBooking.Infrastructure.AssemblyInfo.cs
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\obj\Debug\net10.0\HotelBooking.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\obj\Debug\net10.0\HotelBoo.8CD6D998.Up2Date
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\obj\Debug\net10.0\HotelBooking.Infrastructure.dll
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\obj\Debug\net10.0\refint\HotelBooking.Infrastructure.dll
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\obj\Debug\net10.0\HotelBooking.Infrastructure.pdb
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Infrastructure\obj\Debug\net10.0\ref\HotelBooking.Infrastructure.dll
