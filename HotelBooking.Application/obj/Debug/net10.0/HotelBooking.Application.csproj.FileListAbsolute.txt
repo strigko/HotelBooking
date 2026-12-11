@@ -1,0 +1,15 @@
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\bin\Debug\net10.0\HotelBooking.Application.deps.json
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\bin\Debug\net10.0\HotelBooking.Application.dll
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\bin\Debug\net10.0\HotelBooking.Application.pdb
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\bin\Debug\net10.0\HotelBooking.Domain.dll
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\bin\Debug\net10.0\HotelBooking.Domain.pdb
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\obj\Debug\net10.0\HotelBooking.Application.csproj.AssemblyReference.cache
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\obj\Debug\net10.0\HotelBooking.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\obj\Debug\net10.0\HotelBooking.Application.AssemblyInfoInputs.cache
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\obj\Debug\net10.0\HotelBooking.Application.AssemblyInfo.cs
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\obj\Debug\net10.0\HotelBooking.Application.csproj.CoreCompileInputs.cache
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\obj\Debug\net10.0\HotelBoo.0ED144E9.Up2Date
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\obj\Debug\net10.0\HotelBooking.Application.dll
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\obj\Debug\net10.0\refint\HotelBooking.Application.dll
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\obj\Debug\net10.0\HotelBooking.Application.pdb
+C:\Users\User\Desktop\HotelBooking\HotelBooking.Application\obj\Debug\net10.0\ref\HotelBooking.Application.dll
